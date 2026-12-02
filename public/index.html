@@ -3,45 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CSC 423 TCP Chat</title>
+<title>Maria Chat</title>
 <style>
-  :root { --bg:#f4f1ea; --panel:#fffdf8; --ink:#1d2a2a; --muted:#6b7570; --accent:#0f6e5c; --line:#ddd6c8; --dm:#7a3e9d; --sys:#8a6d1f; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); height:100vh; display:flex; flex-direction:column; }
-  header { padding:12px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; background:var(--panel); }
-  header h1 { font-size:17px; margin:0; letter-spacing:.2px; }
-  #status { font-size:13px; color:var(--muted); font-family: ui-monospace, Consolas, monospace; }
+  :root {
+    --bg:#f8f5ff;
+    --panel:#fff;
+    --panel-soft:#fbfaff;
+    --ink:#29243a;
+    --muted:#77718a;
+    --accent:#7c3aed;
+    --accent-dark:#6526c9;
+    --line:#e8e3f3;
+    --dm:#d946ef;
+    --sys:#9a6700;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Trebuchet MS", "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); height:100vh; display:flex; flex-direction:column; }
+  header { height:68px; padding:0 24px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; background:var(--panel); box-shadow:0 3px 18px rgba(85,60,145,.06); }
+  header h1 { font-size:21px; margin:0; letter-spacing:.2px; color:var(--accent-dark); }
+  header h1::before { content:""; display:inline-block; width:10px; height:10px; margin-right:9px; border-radius:50%; background:linear-gradient(135deg,#a78bfa,#ec4899); box-shadow:0 0 0 5px #f3efff; }
+  #status { font-size:13px; color:var(--muted); background:#f5f1ff; border:1px solid #eee8ff; border-radius:999px; padding:7px 11px; }
   main { flex:1; display:flex; min-height:0; }
-  #log { flex:1; overflow-y:auto; padding:16px 18px; }
-  aside { width:200px; border-left:1px solid var(--line); padding:14px; background:var(--panel); overflow-y:auto; }
-  aside h2 { font-size:12px; text-transform:uppercase; color:var(--muted); margin:0 0 8px; letter-spacing:.6px; }
-  aside li { list-style:none; padding:4px 0; cursor:pointer; font-size:14px; }
-  aside li:hover { color:var(--accent); }
+  #log { flex:1; overflow-y:auto; padding:24px clamp(18px,4vw,48px); background:linear-gradient(180deg,#fbfaff 0%,#f8f5ff 100%); }
+  aside { width:220px; border-left:1px solid var(--line); padding:20px 16px; background:var(--panel); overflow-y:auto; }
+  aside h2 { font-size:12px; text-transform:uppercase; color:var(--muted); margin:0 0 12px; letter-spacing:1.2px; }
+  aside li { list-style:none; margin:4px 0; padding:9px 10px; cursor:pointer; font-size:14px; border-radius:8px; transition:.15s ease; }
+  aside li::before { content:""; display:inline-block; width:7px; height:7px; margin-right:8px; border-radius:50%; background:#34d399; }
+  aside li:hover { color:var(--accent-dark); background:#f4efff; }
   aside ul { margin:0; padding:0; }
-  .msg { margin:0 0 8px; line-height:1.4; font-size:15px; }
-  .msg .who { font-weight:600; color:var(--accent); }
-  .msg .t { color:var(--muted); font-size:12px; margin-right:6px; font-family: ui-monospace, Consolas, monospace; }
-  .msg.dm .who { color:var(--dm); }
-  .msg.sys { color:var(--sys); font-style:italic; font-size:14px; }
-  .msg.err { color:#b3261e; font-size:14px; }
-  .msg.bot .who { color:#2457a8; }
-  form { display:flex; gap:8px; padding:12px 18px; border-top:1px solid var(--line); background:var(--panel); }
-  input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:6px; font-size:15px; background:#fff; }
-  button { padding:10px 16px; border:0; border-radius:6px; background:var(--accent); color:#fff; font-size:15px; cursor:pointer; }
-  button:disabled { opacity:.5; cursor:default; }
-  #join { position:fixed; inset:0; background:rgba(29,42,42,.55); display:flex; align-items:center; justify-content:center; }
-  #join .box { background:var(--panel); padding:24px; border-radius:10px; width:320px; }
-  #join h2 { margin:0 0 6px; font-size:18px; }
-  #join p { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .msg { max-width:780px; margin:0 0 12px; line-height:1.5; font-size:15px; padding:10px 13px; border-radius:12px; }
+  .msg:not(.sys):not(.err):not(.dm) { background:var(--panel); border:1px solid #f0ecf7; box-shadow:0 4px 14px rgba(83,63,129,.05); }
+  .msg .who { font-weight:700; color:var(--accent); }
+  .msg .t { color:var(--muted); font-size:11px; margin-right:7px; }
+  .msg.dm { color:var(--ink); background:#fdf0ff; border-left:3px solid var(--dm); }
+  .msg.dm .who { color:#a21caf; }
+  .msg.sys { color:var(--sys); font-size:14px; }
+  .msg.err { color:#c2414b; background:#fff0f1; font-size:14px; }
+  .msg.bot .who { color:#db2777; }
+  form { display:flex; gap:10px; padding:14px clamp(18px,4vw,48px); border-top:1px solid var(--line); background:var(--panel); }
+  input { flex:1; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-family:inherit; font-size:15px; background:#fbfaff; color:var(--ink); outline:none; transition:.15s ease; }
+  input:focus { border-color:#a78bfa; background:#fff; box-shadow:0 0 0 3px rgba(124,58,237,.10); }
+  button { padding:12px 20px; border:0; border-radius:10px; background:linear-gradient(135deg,var(--accent),#9d5cf3); color:#fff; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; box-shadow:0 6px 14px rgba(124,58,237,.18); }
+  button:hover:not(:disabled) { background:linear-gradient(135deg,var(--accent-dark),#7c3aed); }
+  button:disabled { opacity:.5; cursor:default; box-shadow:none; }
+  #join { position:fixed; inset:0; background:rgba(41,36,58,.55); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; }
+  #join .box { background:var(--panel); padding:30px; border:1px solid rgba(255,255,255,.7); border-radius:18px; width:min(360px,calc(100vw - 32px)); box-shadow:0 24px 70px rgba(65,43,112,.24); }
+  #join h2 { margin:0 0 8px; font-size:22px; color:var(--accent-dark); }
+  #join p { margin:0 0 16px; color:var(--muted); font-size:14px; }
   #join form { padding:0; border:0; background:none; }
-  #joinErr { color:#b3261e; font-size:13px; min-height:18px; margin-top:8px; }
-  .hint { font-size:12px; color:var(--muted); padding:0 18px 10px; background:var(--panel); }
-  @media (max-width:640px){ aside { display:none; } }
+  #joinErr { color:#c2414b; font-size:13px; min-height:18px; margin-top:8px; }
+  .hint { font-size:12px; color:var(--muted); padding:8px clamp(18px,4vw,48px) 12px; background:var(--panel); }
+  @media (max-width:640px){ aside { display:none; } header { height:62px; padding:0 16px; } header h1 { font-size:18px; } #status { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #log { padding:16px 12px; } form { padding:10px 12px; } .hint { padding:7px 12px 10px; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>CSC 423 &middot; Multi-user TCP Chat</h1>
+  <h1>Maria Chat</h1>
   <span id="status">disconnected</span>
 </header>
 <main>
