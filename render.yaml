@@ -1,0 +1,13 @@
+# Render Blueprint: lets Render create the web service from this file.
+# (Optional: you can also create the service by clicking in the dashboard.)
+services:
+  - type: web
+    name: csc423-tcp-chat
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: ENABLE_RAW_TCP
+        value: "false"
